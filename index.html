@@ -1,0 +1,2611 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BUIC - Bahrul Ulum Islamic Center | System Information & Management</title>
+
+    <!-- Google Fonts: Poppins & Inter (Fallback otomatis ke sans-serif lokal jika offline) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Three.js & Vanta.js NET (Opsional, tetap rapi jika offline) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vanta@0.5.24/dist/vanta.net.min.js"></script>
+
+    <style>
+        /* =====================================================================
+           1. CSS VARIABLES & RESET (PURE CSS - TANPA TAILWIND)
+           ===================================================================== */
+        :root {
+            --teal-main: #0F3D3E;
+            --teal-light: #17595B;
+            --teal-dark: #092627;
+            --gold-main: #D4AF37;
+            --gold-light: #E8C960;
+            --gold-dark: #AA8A22;
+            --cream-bg: #FAF8F5;
+            --cream-dark: #F0ECE1;
+            --surface-card: #FFFFFF;
+            --surface-muted: #F8FAFC;
+            --text-primary: #1E293B;
+            --text-secondary: #64748B;
+            --border-color: #E2E8F0;
+            --shadow-sm: 0 2px 8px rgba(15, 61, 62, 0.06);
+            --shadow-md: 0 8px 24px rgba(15, 61, 62, 0.10);
+            --shadow-lg: 0 16px 36px rgba(15, 61, 62, 0.16);
+        }
+
+        body.dark-mode {
+            --cream-bg: #0B1120;
+            --cream-dark: #1E293B;
+            --surface-card: #111827;
+            --surface-muted: #1F2937;
+            --text-primary: #F1F5F9;
+            --text-secondary: #94A3B8;
+            --border-color: #334155;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+            --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+            --shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.6);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--cream-bg);
+            color: var(--text-primary);
+            line-height: 1.55;
+            overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        h1, h2, h3, h4, .font-heading {
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        button, input, select, textarea {
+            font-family: inherit;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        /* =====================================================================
+           2. LOGO RESMI BUIC & WATERMARK KOP SURAT (ATURAN UKURAN FIXED)
+           ===================================================================== */
+        .buic-logo-img {
+            border-radius: 50%;
+            object-fit: cover;
+            background-color: #FFFFFF;
+            display: block;
+            flex-shrink: 0;
+        }
+
+        /* Navbar Logo: 44px bulat border emas */
+        .logo-navbar {
+            width: 44px;
+            height: 44px;
+            border: 2px solid var(--gold-main);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Hero Center Logo: 110px */
+        .logo-hero {
+            width: 110px;
+            height: 110px;
+            border: 3px solid var(--gold-main);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+            margin: 0 auto 20px auto;
+        }
+
+        /* Login Card Logo: 64px */
+        .logo-login {
+            width: 64px;
+            height: 64px;
+            border: 2px solid var(--gold-main);
+            box-shadow: 0 6px 18px rgba(15, 61, 62, 0.2);
+            margin: 0 auto 14px auto;
+        }
+
+        /* Dashboard Header Logo: 36px */
+        .logo-dashboard {
+            width: 36px;
+            height: 36px;
+            border: 2px solid var(--gold-main);
+        }
+
+        /* Preview Logo di Pengaturan: 80px (Fixed) */
+        .logo-settings-preview {
+            width: 80px;
+            height: 80px;
+            border: 3px solid var(--gold-main);
+            box-shadow: var(--shadow-md);
+        }
+
+        /* Watermark Background Semua Halaman: Opacity 5%, ukuran 520px */
+        #watermark-overlay {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 520px;
+            height: 520px;
+            max-width: 88vw;
+            max-height: 88vw;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.05;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.3s ease;
+        }
+
+        #watermark-overlay img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            background-color: #FFFFFF;
+            filter: grayscale(15%);
+        }
+
+        /* =====================================================================
+           3. TOAST NOTIFICATION
+           ===================================================================== */
+        #toast-notification {
+            position: fixed;
+            top: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+            background-color: #059669;
+            color: #FFFFFF;
+            padding: 12px 22px;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            max-width: 92vw;
+        }
+
+        #toast-notification.info {
+            background-color: var(--teal-main);
+            border: 1px solid var(--gold-main);
+        }
+
+        #toast-notification.danger {
+            background-color: #DC2626;
+        }
+
+        /* =====================================================================
+           4. NAVBAR (FLEX-WRAP ANTI NUMPUK DI HP)
+           ===================================================================== */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background-color: var(--teal-main);
+            color: #FFFFFF;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+        }
+
+        .navbar-inner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 16px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+
+        .brand-title {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 800;
+            font-size: 18px;
+            color: var(--gold-main);
+            line-height: 1.1;
+            display: block;
+        }
+
+        .brand-subtitle {
+            font-size: 12px;
+            color: #E2E8F0;
+            display: block;
+        }
+
+        .navbar-links {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-link-btn {
+            background: transparent;
+            border: none;
+            color: #F1F5F9;
+            font-size: 13px;
+            font-weight: 500;
+            padding: 8px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .nav-link-btn:hover {
+            background-color: rgba(255, 255, 255, 0.12);
+            color: var(--gold-light);
+        }
+
+        .navbar-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-gold {
+            background-color: var(--gold-main);
+            color: var(--teal-dark);
+            font-weight: 700;
+        }
+
+        .btn-gold:hover {
+            background-color: var(--gold-light);
+        }
+
+        .btn-outline-gold {
+            background-color: transparent;
+            border: 1.5px solid var(--gold-main);
+            color: var(--gold-main);
+        }
+
+        .btn-outline-gold:hover {
+            background-color: var(--gold-main);
+            color: var(--teal-dark);
+        }
+
+        .btn-teal {
+            background-color: var(--teal-main);
+            color: #FFFFFF;
+        }
+
+        .btn-teal:hover {
+            background-color: var(--teal-light);
+        }
+
+        .btn-ghost-light {
+            background-color: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #FFFFFF;
+        }
+
+        .btn-ghost-light:hover {
+            background-color: rgba(255, 255, 255, 0.22);
+        }
+
+        .btn-icon {
+            width: 38px;
+            height: 38px;
+            padding: 0;
+            border-radius: 10px;
+            background-color: rgba(255, 255, 255, 0.12);
+            color: var(--gold-main);
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+        }
+
+        .btn-icon:hover {
+            background-color: rgba(255, 255, 255, 0.22);
+        }
+
+        /* =====================================================================
+           5. HERO SECTION
+           ===================================================================== */
+        .hero-section {
+            position: relative;
+            background: linear-gradient(145deg, var(--teal-dark) 0%, var(--teal-main) 55%, var(--teal-light) 100%);
+            color: #FFFFFF;
+            padding: 64px 16px 96px 16px;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        #vanta-hero {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(15, 61, 62, 0.55) 0%, rgba(9, 38, 39, 0.88) 100%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 780px;
+            margin: 0 auto;
+        }
+
+        .hero-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            border-radius: 999px;
+            background-color: rgba(212, 175, 55, 0.18);
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            color: var(--gold-light);
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .hero-title {
+            font-size: clamp(26px, 5vw, 48px);
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 10px;
+            color: #FFFFFF;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(16px, 2.5vw, 22px);
+            font-weight: 600;
+            color: var(--gold-light);
+            margin-bottom: 16px;
+        }
+
+        .hero-desc {
+            font-size: 14px;
+            color: #E2E8F0;
+            max-width: 620px;
+            margin: 0 auto 28px auto;
+        }
+
+        .hero-cta-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        /* =====================================================================
+           6. STATISTIK CARDS (FLOATING GRID)
+           ===================================================================== */
+        .stats-wrapper {
+            position: relative;
+            z-index: 10;
+            margin-top: -48px;
+            margin-bottom: 48px;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 18px;
+        }
+
+        .stat-card {
+            background-color: var(--surface-card);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            border-radius: 20px;
+            padding: 22px;
+            box-shadow: var(--shadow-md);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--gold-main);
+        }
+
+        .stat-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .stat-icon-box {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background-color: rgba(15, 61, 62, 0.1);
+            color: var(--teal-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        body.dark-mode .stat-icon-box {
+            background-color: rgba(212, 175, 55, 0.15);
+            color: var(--gold-main);
+        }
+
+        .badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        .badge-green {
+            background-color: #D1FAE5;
+            color: #065F46;
+        }
+
+        .badge-amber {
+            background-color: #FEF3C7;
+            color: #92400E;
+        }
+
+        .badge-teal {
+            background-color: #CCFBF1;
+            color: #115E59;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+        }
+
+        .stat-value {
+            font-family: 'Poppins', sans-serif;
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--teal-main);
+            margin: 4px 0;
+        }
+
+        body.dark-mode .stat-value {
+            color: #FFFFFF;
+        }
+
+        .stat-note {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* Progress Ring */
+        .ring-flex {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .ring-container {
+            position: relative;
+            width: 76px;
+            height: 76px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ring-text {
+            position: absolute;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 800;
+            font-size: 13px;
+            color: var(--teal-main);
+        }
+
+        body.dark-mode .ring-text {
+            color: var(--gold-main);
+        }
+
+        /* =====================================================================
+           7. FITUR UTAMA & PENGUMUMAN HOMEPAGE
+           ===================================================================== */
+        .section-block {
+            padding: 36px 0 56px 0;
+            position: relative;
+            z-index: 5;
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 660px;
+            margin: 0 auto 36px auto;
+        }
+
+        .section-tag {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: var(--gold-dark);
+        }
+
+        body.dark-mode .section-tag {
+            color: var(--gold-main);
+        }
+
+        .section-title {
+            font-size: clamp(22px, 3.5vw, 32px);
+            font-weight: 700;
+            color: var(--teal-main);
+            margin-top: 6px;
+        }
+
+        body.dark-mode .section-title {
+            color: #FFFFFF;
+        }
+
+        .section-desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-top: 8px;
+        }
+
+        .grid-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 18px;
+        }
+
+        .feature-card {
+            background-color: var(--surface-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 24px 18px;
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--gold-main);
+            box-shadow: var(--shadow-md);
+        }
+
+        .feature-icon-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            background-color: rgba(15, 61, 62, 0.08);
+            color: var(--teal-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin: 0 auto 14px auto;
+        }
+
+        body.dark-mode .feature-icon-circle {
+            background-color: rgba(212, 175, 55, 0.15);
+            color: var(--gold-main);
+        }
+
+        .feature-card h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--teal-main);
+            margin-bottom: 8px;
+        }
+
+        body.dark-mode .feature-card h3 {
+            color: #FFFFFF;
+        }
+
+        .feature-card p {
+            font-size: 12.5px;
+            color: var(--text-secondary);
+        }
+
+        /* Announcement Board */
+        .board-card {
+            background-color: var(--surface-card);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 24px;
+            padding: 28px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .board-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 18px;
+        }
+
+        .announce-item {
+            background-color: var(--surface-muted);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        /* =====================================================================
+           8. FOOTER
+           ===================================================================== */
+        .footer {
+            background-color: var(--teal-dark);
+            color: #CBD5E1;
+            padding: 32px 16px;
+            border-top: 1px solid rgba(212, 175, 55, 0.25);
+            position: relative;
+            z-index: 5;
+        }
+
+        .footer-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        /* =====================================================================
+           9. LOGIN VIEW
+           ===================================================================== */
+        .login-page {
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--teal-dark) 0%, var(--teal-main) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 72px 16px 32px 16px;
+            position: relative;
+        }
+
+        .back-floating-btn {
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            z-index: 50;
+        }
+
+        .login-card {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 430px;
+            background-color: var(--surface-card);
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            border-radius: 24px;
+            padding: 30px 24px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .role-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            background-color: var(--cream-dark);
+            padding: 6px;
+            border-radius: 14px;
+            margin: 20px 0 16px 0;
+        }
+
+        .role-tab-btn {
+            padding: 10px 8px;
+            border-radius: 10px;
+            border: none;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            background: transparent;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+        }
+
+        .role-tab-btn.active {
+            background-color: var(--teal-main);
+            color: #FFFFFF;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .role-banner {
+            background-color: #FEF3C7;
+            border: 1px solid #F59E0B;
+            color: #78350F;
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-size: 12px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-primary);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background-color: var(--surface-muted);
+            color: var(--text-primary);
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-control:focus {
+            border-color: var(--gold-main);
+        }
+
+        /* =====================================================================
+           10. DASHBOARD LAYOUT & TABLES
+           ===================================================================== */
+        .dash-header {
+            position: sticky;
+            top: 0;
+            z-index: 90;
+            background-color: var(--teal-main);
+            color: #FFFFFF;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+        }
+
+        .dash-top-bar {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 12px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .dash-tabs-bar {
+            background-color: var(--teal-dark);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 8px 16px;
+        }
+
+        .dash-tabs-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .dash-tab {
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: none;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            background-color: transparent;
+            color: #CBD5E1;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .dash-tab:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #FFFFFF;
+        }
+
+        .dash-tab.active {
+            background-color: var(--gold-main);
+            color: var(--teal-dark);
+            font-weight: 700;
+        }
+
+        .view-only-strip {
+            background-color: #F59E0B;
+            color: var(--teal-dark);
+            text-align: center;
+            padding: 10px 16px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .dash-main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px 16px 64px 16px;
+            position: relative;
+            z-index: 5;
+        }
+
+        .panel-card {
+            background-color: var(--surface-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 22px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 24px;
+        }
+
+        .dash-split {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 920px) {
+            .dash-split {
+                grid-template-columns: 350px 1fr;
+            }
+            .dash-split-equal {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        th {
+            background-color: var(--cream-dark);
+            color: var(--text-primary);
+            font-weight: 700;
+            font-size: 11.5px;
+            text-transform: uppercase;
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .action-btn-sm {
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: none;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* =====================================================================
+           11. SETTINGS & GALLERY LOGO PICKER + MODAL
+           ===================================================================== */
+        .logo-edit-box {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 18px;
+            padding: 18px;
+            border-radius: 16px;
+            background-color: var(--surface-muted);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            margin-bottom: 18px;
+        }
+
+        .logo-btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .gallery-item {
+            background-color: var(--surface-muted);
+            border: 1.5px solid var(--border-color);
+            border-radius: 14px;
+            padding: 12px 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .gallery-item:hover {
+            border-color: var(--gold-main);
+            transform: translateY(-2px);
+        }
+
+        .gallery-item img {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            object-fit: cover;
+            background-color: #FFFFFF;
+            border: 2px solid var(--gold-main);
+            margin: 0 auto 8px auto;
+            display: block;
+        }
+
+        /* Toggle Switch */
+        .switch-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 16px;
+            border-radius: 14px;
+            background-color: var(--surface-muted);
+            border: 1px solid var(--border-color);
+            margin-bottom: 12px;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 26px;
+            flex-shrink: 0;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background-color: #CBD5E1;
+            border-radius: 999px;
+            transition: 0.3s;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+
+        input:checked + .slider {
+            background-color: var(--teal-main);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(22px);
+        }
+
+        /* Modal Overlay */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(9, 38, 39, 0.72);
+            z-index: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-box {
+            background-color: var(--surface-card);
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            border-radius: 22px;
+            width: 100%;
+            max-width: 460px;
+            padding: 24px;
+            box-shadow: var(--shadow-lg);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 640px) {
+            .navbar-links {
+                width: 100%;
+                justify-content: flex-start;
+                border-top: 1px solid rgba(255, 255, 255, 0.12);
+                padding-top: 8px;
+            }
+            .nav-link-btn {
+                padding: 6px 10px;
+                font-size: 12px;
+            }
+            .btn {
+                padding: 9px 12px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- WATERMARK BACKGROUND (Opacity 5%, Ukuran 520px, Kop Surat Resmi) -->
+    <div id="watermark-overlay" aria-hidden="true">
+        <img class="brand-logo-img" src="" alt="Watermark BUIC">
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast-notification" class="hidden">
+        <i id="toast-icon" class="fa-solid fa-circle-check"></i>
+        <span id="toast-text">Berhasil Disimpan</span>
+    </div>
+
+    <!-- =====================================================================
+         VIEW 1: HOMEPAGE
+         ===================================================================== -->
+    <div id="view-home">
+        <!-- NAVBAR (Flex-wrap, Logo 44px bulat border emas) -->
+        <header class="navbar">
+            <div class="navbar-inner">
+                <div class="navbar-brand" onclick="switchView('home')">
+                    <img class="buic-logo-img logo-navbar brand-logo-img" src="" alt="Logo BUIC">
+                    <div>
+                        <span class="brand-title">BUIC</span>
+                        <span id="nav-pondok-name" class="brand-subtitle">Bahrul Ulum Islamic Center</span>
+                    </div>
+                </div>
+
+                <nav class="navbar-links">
+                    <a href="#hero-sec" class="nav-link-btn">Beranda</a>
+                    <button class="nav-link-btn" onclick="openDashboardTab('santri')">Dashboard</button>
+                    <button class="nav-link-btn" onclick="openDashboardTab('santri')">Santri</button>
+                    <button class="nav-link-btn" onclick="openDashboardTab('keuangan')">Keuangan</button>
+                    <button class="nav-link-btn" onclick="openDashboardTab('pengumuman')">Pengumuman</button>
+                    <button class="nav-link-btn" onclick="openDashboardTab('perizinan')">Perizinan</button>
+                    <button class="nav-link-btn" onclick="openDashboardTab('pengaturan')">Pengaturan</button>
+                </nav>
+
+                <div class="navbar-actions">
+                    <button class="btn-icon" onclick="toggleDarkMode()" title="Mode Terang / Gelap">
+                        <i id="theme-icon-nav" class="fa-solid fa-moon"></i>
+                    </button>
+                    <button class="btn btn-outline-gold" onclick="switchView('login')">
+                        <i class="fa-solid fa-right-to-bracket"></i> Login Admin
+                    </button>
+                    <button class="btn btn-gold" onclick="openDashboardTab('santri', true)">
+                        Daftar Sekarang
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- HERO SECTION (Logo 110px di tengah) -->
+        <section id="hero-sec" class="hero-section">
+            <div id="vanta-hero"></div>
+            <div class="hero-overlay"></div>
+
+            <div class="hero-content">
+                <img class="buic-logo-img logo-hero brand-logo-img" src="" alt="Logo Resmi Bahrul Ulum Islamic Center">
+
+                <div class="hero-pill">
+                    <i class="fa-solid fa-mosque"></i>
+                    <span>Portal Digital Terpadu Pondok Pesantren</span>
+                </div>
+
+                <h1 id="hero-pondok-title" class="hero-title">Bahrul Ulum Islamic Center</h1>
+                <p class="hero-subtitle">System Information &amp; Management</p>
+
+                <p class="hero-desc">
+                    Sistem informasi manajemen pesantren untuk transparansi administrasi uang syahriah, pengumpulan logistik beras santri, monitoring hafalan Al-Qur'an, perizinan, serta informasi resmi Libur Pondok.
+                </p>
+
+                <div class="hero-cta-group">
+                    <button class="btn btn-gold" onclick="switchView('login')">
+                        <i class="fa-solid fa-shield-halved"></i> Masuk Sistem (Admin / Wali)
+                    </button>
+                    <button class="btn btn-ghost-light" onclick="openDashboardTab('santri')">
+                        <i class="fa-solid fa-gauge-high" style="color: var(--gold-main);"></i> Buka Dashboard
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- STATISTIK UTAMA -->
+        <section class="container stats-wrapper">
+            <div class="grid-4">
+                <!-- Total Uang -->
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div class="stat-icon-box"><i class="fa-solid fa-coins"></i></div>
+                        <span class="badge badge-green">Terkumpul</span>
+                    </div>
+                    <div class="stat-label">Total Uang Syahriah</div>
+                    <div id="home-stat-uang" class="stat-value">Rp 185.000</div>
+                    <div class="stat-note">Update otomatis dari input admin</div>
+                </div>
+
+                <!-- Total Beras -->
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div class="stat-icon-box"><i class="fa-solid fa-wheat-awn"></i></div>
+                        <span class="badge badge-amber">Logistik</span>
+                    </div>
+                    <div class="stat-label">Logistik Beras Santri</div>
+                    <div id="home-stat-beras" class="stat-value">Total Beras 20 kg</div>
+                    <div class="stat-note">Akumulasi setoran beras santri</div>
+                </div>
+
+                <!-- Total Santri -->
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div class="stat-icon-box"><i class="fa-solid fa-users"></i></div>
+                        <span class="badge badge-teal">Aktif</span>
+                    </div>
+                    <div class="stat-label">Jumlah Santri Terdaftar</div>
+                    <div id="home-stat-santri" class="stat-value">120 Santri</div>
+                    <div class="stat-note">Putra &amp; Putri Mukim</div>
+                </div>
+
+                <!-- Progress Ring Hafalan 75% -->
+                <div class="stat-card">
+                    <div class="ring-flex">
+                        <div>
+                            <span class="badge badge-amber">Tahfidz</span>
+                            <div class="stat-label" style="margin-top: 10px;">Target Hafalan</div>
+                            <div class="stat-value" style="font-size: 20px;">15 / 20 Juz</div>
+                            <div class="stat-note">Rata-rata capaian</div>
+                        </div>
+                        <div class="ring-container">
+                            <svg width="76" height="76" viewBox="0 0 80 80">
+                                <circle cx="40" cy="40" r="32" fill="none" stroke="#E2E8F0" stroke-width="7"></circle>
+                                <circle cx="40" cy="40" r="32" fill="none" stroke="#D4AF37" stroke-width="7"
+                                    stroke-dasharray="201.06" stroke-dashoffset="50.26" stroke-linecap="round"
+                                    transform="rotate(-90 40 40)"></circle>
+                            </svg>
+                            <span class="ring-text">75%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FITUR UTAMA -->
+        <section class="section-block">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-tag">Modul Terintegrasi</span>
+                    <h2 class="section-title">Fitur Utama Manajemen Pondok</h2>
+                    <p class="section-desc">Akses cepat ke seluruh layanan administrasi digital Bahrul Ulum Islamic Center.</p>
+                </div>
+
+                <div class="grid-features">
+                    <div class="feature-card" onclick="openDashboardTab('santri')">
+                        <div class="feature-icon-circle"><i class="fa-solid fa-user-graduate"></i></div>
+                        <h3>Daftar Santri</h3>
+                        <p>Database santri lengkap dengan kelas, capaian hafalan juz, dan status keaktifan.</p>
+                    </div>
+
+                    <div class="feature-card" onclick="openDashboardTab('keuangan')">
+                        <div class="feature-icon-circle"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+                        <h3>Uang &amp; Beras</h3>
+                        <p>Pencatatan manual syahriah (nominal bebas &gt; Rp 35.000) dan timbangan beras kg.</p>
+                    </div>
+
+                    <div class="feature-card" onclick="openDashboardTab('pengumuman')">
+                        <div class="feature-icon-circle"><i class="fa-solid fa-bullhorn"></i></div>
+                        <h3>Pengumuman</h3>
+                        <p>Informasi resmi jadwal Libur Pondok, acara Maulid &amp; Haul, serta pembagian rapor.</p>
+                    </div>
+
+                    <div class="feature-card" onclick="openDashboardTab('perizinan')">
+                        <div class="feature-icon-circle"><i class="fa-solid fa-file-signature"></i></div>
+                        <h3>Perizinan</h3>
+                        <p>Sistem surat izin pulang dan izin kesehatan santri dengan persetujuan pengurus.</p>
+                    </div>
+
+                    <div class="feature-card" onclick="openDashboardTab('pengaturan')">
+                        <div class="feature-icon-circle"><i class="fa-solid fa-image"></i></div>
+                        <h3>Edit Logo</h3>
+                        <p>Kustomisasi logo pesantren, galeri logo bawaan, serta pengaturan watermark kop surat.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAPAN PENGUMUMAN TERBARU -->
+        <section class="section-block" style="padding-top: 0;">
+            <div class="container">
+                <div class="board-card">
+                    <div class="board-header">
+                        <div>
+                            <span class="section-tag">Papan Informasi Digital</span>
+                            <h3 class="section-title" style="font-size: 22px;">Pengumuman &amp; Jadwal Libur Pondok</h3>
+                        </div>
+                        <button class="btn btn-teal" onclick="openDashboardTab('pengumuman')">
+                            Lihat Semua <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+
+                    <div id="home-announcements-grid" class="grid-3">
+                        <!-- Diisi oleh JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="footer">
+            <div class="footer-inner">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <img class="buic-logo-img logo-navbar brand-logo-img" src="" alt="Logo BUIC">
+                    <div>
+                        <strong style="color: #FFFFFF; font-size: 14px; display: block;">Bahrul Ulum Islamic Center (BUIC)</strong>
+                        <span style="font-size: 12px; color: #94A3B8;">System Information &amp; Management Pondok Pesantren</span>
+                    </div>
+                </div>
+                <div style="font-size: 12px; color: #94A3B8;">
+                    &copy; 2026 Bahrul Ulum Islamic Center. Hak Cipta Dilindungi.
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- =====================================================================
+         VIEW 2: HALAMAN LOGIN (Logo 64px)
+         ===================================================================== -->
+    <div id="view-login" class="login-page hidden">
+        <button class="btn btn-ghost-light back-floating-btn" onclick="switchView('home')">
+            <i class="fa-solid fa-arrow-left"></i> Kembali ke Beranda
+        </button>
+
+        <div class="login-card">
+            <div style="text-align: center;">
+                <img class="buic-logo-img logo-login brand-logo-img" src="" alt="Logo BUIC">
+                <h2 style="font-size: 22px; font-weight: 800; color: var(--teal-main);">Portal Login BUIC</h2>
+                <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Bahrul Ulum Islamic Center</p>
+            </div>
+
+            <div class="role-tabs">
+                <button type="button" id="role-btn-admin" class="role-tab-btn active" onclick="selectLoginRole('admin')">
+                    <i class="fa-solid fa-user-shield"></i> Admin / Pengurus
+                </button>
+                <button type="button" id="role-btn-ortu" class="role-tab-btn" onclick="selectLoginRole('orang_tua')">
+                    <i class="fa-solid fa-user-group"></i> Orang Tua / Santri
+                </button>
+            </div>
+
+            <div class="role-banner">
+                <i class="fa-solid fa-key" style="margin-top: 2px;"></i>
+                <span id="role-info-text"><strong>FULL ACCESS:</strong> Dapat menambah, mengedit, menghapus data santri, uang/beras, pengumuman, perizinan, dan logo.</span>
+            </div>
+
+            <form onsubmit="handleLoginSubmit(event)">
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" id="login-username" class="form-control" value="admin" required placeholder="Masukkan username">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" id="login-password" class="form-control" value="admin123" required placeholder="Masukkan password">
+                </div>
+
+                <div style="display: flex; align-items: center; justify-content: space-between; font-size: 12px; margin-bottom: 18px;">
+                    <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                        <input type="checkbox" checked> Ingat Saya
+                    </label>
+                    <button type="button" onclick="showToast('Hubungi sekretariat pondok untuk reset password.', 'info')" style="background: none; border: none; color: var(--teal-main); font-weight: 700; cursor: pointer;">
+                        Lupa Password?
+                    </button>
+                </div>
+
+                <button type="submit" class="btn btn-teal" style="width: 100%; padding: 12px;">
+                    Masuk Sekarang <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+
+            <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-color); text-align: center; font-size: 11px; color: var(--text-secondary);">
+                Akun Demo: <strong>admin / admin123</strong> atau <strong>wali / wali123</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         VIEW 3: DASHBOARD ADMIN & WALI SANTRI (Logo 36px)
+         ===================================================================== -->
+    <div id="view-dashboard" class="hidden">
+        <!-- DASHBOARD HEADER -->
+        <header class="dash-header">
+            <div class="dash-top-bar">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <button class="btn-icon" onclick="switchView('home')" title="Kembali ke Beranda">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                    <img class="buic-logo-img logo-dashboard brand-logo-img" src="" alt="Logo BUIC">
+                    <div>
+                        <h1 style="font-size: 16px; font-weight: 700; line-height: 1.2;">Dashboard BUIC</h1>
+                        <p id="dash-role-badge" style="font-size: 11px; color: var(--gold-light); font-weight: 600;">Mode: Admin Pondok (Full Access)</p>
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+                    <button class="btn btn-ghost-light" onclick="quickToggleRole()" style="padding: 7px 12px; font-size: 12px;">
+                        <i class="fa-solid fa-repeat"></i> <span id="quick-role-label">Switch ke View Orang Tua</span>
+                    </button>
+                    <button class="btn-icon" onclick="toggleDarkMode()" title="Mode Terang / Gelap">
+                        <i id="theme-icon-dash" class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- NAVIGATION TABS -->
+            <div class="dash-tabs-bar">
+                <div class="dash-tabs-inner">
+                    <button id="tab-btn-santri" class="dash-tab active" onclick="setDashTab('santri')">
+                        <i class="fa-solid fa-users"></i> Daftar Santri
+                    </button>
+                    <button id="tab-btn-keuangan" class="dash-tab" onclick="setDashTab('keuangan')">
+                        <i class="fa-solid fa-hand-holding-dollar"></i> Uang &amp; Beras
+                    </button>
+                    <button id="tab-btn-pengumuman" class="dash-tab" onclick="setDashTab('pengumuman')">
+                        <i class="fa-solid fa-bullhorn"></i> Pengumuman
+                    </button>
+                    <button id="tab-btn-perizinan" class="dash-tab" onclick="setDashTab('perizinan')">
+                        <i class="fa-solid fa-file-signature"></i> Perizinan
+                    </button>
+                    <button id="tab-btn-pengaturan" class="dash-tab" onclick="setDashTab('pengaturan')">
+                        <i class="fa-solid fa-gear"></i> Pengaturan &amp; Logo
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- VIEW ONLY NOTICE -->
+        <div id="view-only-banner" class="view-only-strip hidden">
+            <i class="fa-solid fa-eye"></i> Mode <strong>Orang Tua / Santri (VIEW ONLY)</strong>. Tombol tambah, edit, dan hapus dinonaktifkan.
+            <button onclick="quickToggleRole()" style="margin-left: 8px; background: var(--teal-dark); color: #fff; border: none; padding: 4px 10px; border-radius: 6px; font-size: 11px; cursor: pointer;">
+                Kembali ke Admin
+            </button>
+        </div>
+
+        <main class="dash-main">
+            <!-- RINGKASAN STATISTIK -->
+            <div class="grid-4" style="margin-bottom: 24px;">
+                <div class="stat-card" style="padding: 16px;">
+                    <div class="stat-label">Total Uang Terkumpul</div>
+                    <div id="dash-stat-uang" class="stat-value" style="font-size: 20px;">Rp 185.000</div>
+                </div>
+                <div class="stat-card" style="padding: 16px;">
+                    <div class="stat-label">Total Beras Terkumpul</div>
+                    <div id="dash-stat-beras" class="stat-value" style="font-size: 20px;">20 kg</div>
+                </div>
+                <div class="stat-card" style="padding: 16px;">
+                    <div class="stat-label">Total Santri Aktif</div>
+                    <div id="dash-stat-santri" class="stat-value" style="font-size: 20px;">120 Santri</div>
+                </div>
+                <div class="stat-card" style="padding: 16px;">
+                    <div class="stat-label">Capaian Hafalan</div>
+                    <div class="stat-value" style="font-size: 20px; color: #059669;">75% (15/20 Juz)</div>
+                </div>
+            </div>
+
+            <!-- =============================================================
+                 TAB 1: DAFTAR SANTRI
+                 ============================================================= -->
+            <section id="dash-section-santri">
+                <div class="panel-card">
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px;">
+                        <div>
+                            <h2 style="font-size: 18px; font-weight: 700; color: var(--teal-main);">Daftar Nama Santri</h2>
+                            <p style="font-size: 12px; color: var(--text-secondary);">Kelola data induk santri, kelas, progress hafalan juz, dan kartu santri.</p>
+                        </div>
+                        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                            <input type="text" id="search-santri" class="form-control" style="width: 220px;" oninput="renderSantriTable()" placeholder="Cari nama / kelas...">
+                            <button class="btn btn-teal admin-only-btn" onclick="openSantriModal()">
+                                <i class="fa-solid fa-user-plus" style="color: var(--gold-main);"></i> + Tambah Santri
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>NIS &amp; Nama Santri</th>
+                                    <th>Kelas</th>
+                                    <th>Capaian Hafalan</th>
+                                    <th>Status</th>
+                                    <th style="text-align: right;">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="santri-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =============================================================
+                 TAB 2: PENGUMPULAN UANG & BERAS
+                 ============================================================= -->
+            <section id="dash-section-keuangan" class="hidden">
+                <div class="dash-split">
+                    <!-- Form Input Pengumpulan -->
+                    <div class="panel-card admin-only-panel">
+                        <h3 style="font-size: 16px; font-weight: 700; color: var(--teal-main); margin-bottom: 4px;">Input Pengumpulan</h3>
+                        <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 16px;">Input manual uang (boleh &gt; Rp 35.000) &amp; beras (kg).</p>
+
+                        <form onsubmit="handleAddPengumpulan(event)">
+                            <div class="form-group">
+                                <label class="form-label">Pilih Santri</label>
+                                <select id="inp-keu-santri" class="form-control" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Tanggal Setoran</label>
+                                <input type="date" id="inp-keu-tanggal" class="form-control" value="2026-12-01" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Jumlah Uang (Rp)</label>
+                                <input type="number" id="inp-keu-uang" class="form-control" min="0" step="1000" placeholder="Contoh: 50000" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Jumlah Beras (kg)</label>
+                                <input type="number" id="inp-keu-beras" class="form-control" min="0" step="0.5" placeholder="Contoh: 5" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Keterangan</label>
+                                <input type="text" id="inp-keu-ket" class="form-control" placeholder="Contoh: Lunas / Bawa lebih">
+                            </div>
+                            <button type="submit" class="btn btn-teal" style="width: 100%;">
+                                <i class="fa-solid fa-floppy-disk" style="color: var(--gold-main);"></i> Simpan Pengumpulan
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Tabel Riwayat -->
+                    <div class="panel-card">
+                        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px;">
+                            <h3 style="font-size: 16px; font-weight: 700; color: var(--teal-main);">Riwayat Pengumpulan Uang &amp; Beras</h3>
+                            <div style="display: flex; gap: 8px;">
+                                <span id="badge-total-uang" class="badge badge-green">Rp 185.000</span>
+                                <span id="badge-total-beras" class="badge badge-amber">20 kg</span>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Nama Santri</th>
+                                        <th>Tanggal</th>
+                                        <th>Uang (Rp)</th>
+                                        <th>Beras</th>
+                                        <th>Keterangan</th>
+                                        <th class="admin-only-col" style="text-align: right;">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pengumpulan-table-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =============================================================
+                 TAB 3: PENGUMUMAN PONDOK
+                 ============================================================= -->
+            <section id="dash-section-pengumuman" class="hidden">
+                <div class="dash-split">
+                    <div class="panel-card admin-only-panel">
+                        <h3 style="font-size: 16px; font-weight: 700; color: var(--teal-main); margin-bottom: 14px;">Buat Pengumuman Baru</h3>
+                        <form onsubmit="handleAddPengumuman(event)">
+                            <div class="form-group">
+                                <label class="form-label">Kategori</label>
+                                <select id="inp-peng-kategori" class="form-control">
+                                    <option value="libur_pondok">Libur Pondok</option>
+                                    <option value="acara_pondok">Acara Pondok</option>
+                                    <option value="informasi_penting">Informasi Penting</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Judul Pengumuman</label>
+                                <input type="text" id="inp-peng-judul" class="form-control" required placeholder="Contoh: Libur Pondok - Libur Ramadhan">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Tanggal Mulai</label>
+                                <input type="date" id="inp-peng-tanggal" class="form-control" value="2026-03-10" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Isi Pengumuman</label>
+                                <textarea id="inp-peng-isi" class="form-control" rows="3" required placeholder="Tulis detail pengumuman..."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-teal" style="width: 100%;">
+                                <i class="fa-solid fa-paper-plane" style="color: var(--gold-main);"></i> Terbitkan Pengumuman
+                            </button>
+                        </form>
+                    </div>
+
+                    <div id="dash-announcements-list" style="display: flex; flex-direction: column; gap: 14px;">
+                        <!-- Diisi oleh JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- =============================================================
+                 TAB 4: PERIZINAN SANTRI
+                 ============================================================= -->
+            <section id="dash-section-perizinan" class="hidden">
+                <div class="dash-split">
+                    <div class="panel-card admin-only-panel">
+                        <h3 style="font-size: 16px; font-weight: 700; color: var(--teal-main); margin-bottom: 14px;">Catat Perizinan Santri</h3>
+                        <form onsubmit="handleAddPerizinan(event)">
+                            <div class="form-group">
+                                <label class="form-label">Nama Santri</label>
+                                <select id="inp-izin-santri" class="form-control" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Jenis Perizinan</label>
+                                <select id="inp-izin-jenis" class="form-control">
+                                    <option value="izin_pulang">Izin Pulang</option>
+                                    <option value="izin_kesehatan">Izin Kesehatan</option>
+                                    <option value="izin_lainnya">Izin Lainnya</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Tanggal Izin</label>
+                                <input type="date" id="inp-izin-tanggal" class="form-control" value="2026-12-01" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Alasan</label>
+                                <textarea id="inp-izin-alasan" class="form-control" rows="3" required placeholder="Alasan izin santri..."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-teal" style="width: 100%;">
+                                <i class="fa-solid fa-check-double" style="color: var(--gold-main);"></i> Simpan Perizinan
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="panel-card">
+                        <h3 style="font-size: 16px; font-weight: 700; color: var(--teal-main); margin-bottom: 14px;">Daftar Perizinan Santri</h3>
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Santri</th>
+                                        <th>Jenis &amp; Alasan</th>
+                                        <th>Tanggal</th>
+                                        <th>Status</th>
+                                        <th class="admin-only-col" style="text-align: right;">Persetujuan</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="perizinan-table-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =============================================================
+                 TAB 5: PENGATURAN PONDOK (EDIT LOGO, GALERI LOGO, WATERMARK)
+                 ============================================================= -->
+            <section id="dash-section-pengaturan" class="hidden">
+                <div class="dash-split dash-split-equal">
+                    <!-- Kartu Edit Logo -->
+                    <div class="panel-card">
+                        <h3 style="font-size: 18px; font-weight: 700; color: var(--teal-main); margin-bottom: 4px;">Edit Logo &amp; Watermark Pondok</h3>
+                        <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 16px;">
+                            Logo otomatis diterapkan bulat rapi di Navbar (44px), Hero (110px), Login (64px), Dashboard (36px), dan Watermark (520px, opacity 5%).
+                        </p>
+
+                        <div class="logo-edit-box">
+                            <img class="buic-logo-img logo-settings-preview brand-logo-img" src="" alt="Preview Logo Aktif">
+                            <div style="flex: 1; min-width: 180px;">
+                                <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--gold-dark);">Logo Resmi Aktif</span>
+                                <p style="font-size: 14px; font-weight: 700; margin-top: 2px;">Bahrul Ulum Islamic Center</p>
+
+                                <div class="logo-btn-row">
+                                    <!-- 1. Tombol Ganti Logo (Upload) -->
+                                    <label class="btn btn-teal admin-only-btn" style="padding: 8px 12px; font-size: 12px; cursor: pointer;">
+                                        <i class="fa-solid fa-upload"></i> Ganti Logo
+                                        <input type="file" accept="image/*" onchange="handleLogoUpload(event)" style="display: none;">
+                                    </label>
+
+                                    <!-- 2. Tombol Pilih dari Galeri -->
+                                    <button type="button" class="btn btn-gold admin-only-btn" style="padding: 8px 12px; font-size: 12px;" onclick="toggleLogoGallery()">
+                                        <i class="fa-solid fa-images"></i> Pilih dari Galeri
+                                    </button>
+
+                                    <!-- 3. Tombol Hapus Logo (Reset ke DEFAULT_LOGO_URL) -->
+                                    <button type="button" class="btn admin-only-btn" style="padding: 8px 12px; font-size: 12px; background-color: #FEE2E2; color: #B91C1C;" onclick="resetToDefaultLogo()">
+                                        <i class="fa-solid fa-trash-can"></i> Hapus Logo
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Galeri Logo Bawaan (Toggleable) -->
+                        <div id="logo-gallery-panel" class="hidden" style="margin-bottom: 18px; padding: 14px; border-radius: 14px; border: 1px dashed var(--gold-main); background-color: var(--surface-muted);">
+                            <p style="font-size: 12px; font-weight: 700; color: var(--teal-main);">Pilih Logo dari Galeri Bawaan:</p>
+                            <div id="logo-gallery-grid" class="gallery-grid">
+                                <!-- Diisi JS -->
+                            </div>
+                        </div>
+
+                        <!-- Toggle Watermark Background -->
+                        <div class="switch-row">
+                            <div>
+                                <strong style="font-size: 13px; display: block;">Tampilkan Watermark Kop Surat</strong>
+                                <span style="font-size: 11.5px; color: var(--text-secondary);">Logo samar di tengah semua halaman (opacity 5%, ukuran 520px)</span>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="toggle-watermark-checkbox" checked onchange="toggleWatermark(this.checked)">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <!-- Toggle Dark Mode -->
+                        <div class="switch-row">
+                            <div>
+                                <strong style="font-size: 13px; display: block;">Mode Gelap (Dark Mode)</strong>
+                                <span style="font-size: 11.5px; color: var(--text-secondary);">Nyaman untuk penggunaan malam hari</span>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="toggle-darkmode-checkbox" onchange="toggleDarkMode(this.checked)">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Kartu Profil Lembaga -->
+                    <div class="panel-card">
+                        <h3 style="font-size: 18px; font-weight: 700; color: var(--teal-main); margin-bottom: 4px;">Profil Pondok Pesantren</h3>
+                        <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 16px;">Informasi identitas lembaga yang tampil pada portal utama.</p>
+
+                        <form onsubmit="handleSavePondokProfile(event)">
+                            <div class="form-group">
+                                <label class="form-label">Nama Pondok Pesantren</label>
+                                <input type="text" id="set-nama-pondok" class="form-control" value="Bahrul Ulum Islamic Center" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Pimpinan / Pengasuh</label>
+                                <input type="text" id="set-pimpinan" class="form-control" value="KH. Ahmad Bahrul Ulum, Lc., M.A." required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Alamat Lengkap</label>
+                                <textarea id="set-alamat" class="form-control" rows="2" required>Jl. Raya Bahrul Ulum No. 99, Pusat Pendidikan Islam</textarea>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Kontak Sekretariat (WhatsApp)</label>
+                                <input type="text" id="set-kontak" class="form-control" value="0812-3456-7890" required>
+                            </div>
+                            <button type="submit" class="btn btn-teal admin-only-btn" style="width: 100%;">
+                                <i class="fa-solid fa-check" style="color: var(--gold-main);"></i> Simpan Pengaturan Profil
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- =====================================================================
+         MODAL: TAMBAH / EDIT SANTRI
+         ===================================================================== -->
+    <div id="modal-santri" class="modal-backdrop hidden">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="modal-santri-title" style="font-size: 16px; font-weight: 700; color: var(--teal-main);">Tambah Santri Baru</h3>
+                <button onclick="closeSantriModal()" style="background: none; border: none; font-size: 18px; cursor: pointer; color: var(--text-secondary);">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="handleSaveSantri(event)">
+                <input type="hidden" id="edit-santri-id">
+                <div class="form-group">
+                    <label class="form-label">NIS (Nomor Induk Santri)</label>
+                    <input type="text" id="inp-santri-nis" class="form-control" required placeholder="Contoh: BU-2026-005">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Nama Lengkap Santri</label>
+                    <input type="text" id="inp-santri-nama" class="form-control" required placeholder="Masukkan nama lengkap">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Kelas / Marhalah</label>
+                    <input type="text" id="inp-santri-kelas" class="form-control" required placeholder="Contoh: 2 Aliyah / Tahfidz A">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Capaian Hafalan (Juz)</label>
+                    <input type="number" id="inp-santri-juz" class="form-control" min="0" max="30" value="5" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Status Keaktifan</label>
+                    <select id="inp-santri-status" class="form-control">
+                        <option value="aktif">Aktif Mukim</option>
+                        <option value="cuti">Cuti / Izin Pulang</option>
+                    </select>
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px;">
+                    <button type="button" class="btn" style="background: var(--cream-dark); color: var(--text-primary);" onclick="closeSantriModal()">Batal</button>
+                    <button type="submit" class="btn btn-teal">Simpan Data Santri</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL: KARTU SANTRI & SHARE
+         ===================================================================== -->
+    <div id="modal-kartu-santri" class="modal-backdrop hidden">
+        <div class="modal-box" style="text-align: center;">
+            <div class="modal-header">
+                <h3 style="font-size: 16px; font-weight: 700; color: var(--teal-main);">Kartu Identitas Santri</h3>
+                <button onclick="closeKartuModal()" style="background: none; border: none; font-size: 18px; cursor: pointer; color: var(--text-secondary);">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div style="background: linear-gradient(135deg, var(--teal-dark), var(--teal-main)); color: #fff; border-radius: 18px; padding: 20px; border: 2px solid var(--gold-main); margin-bottom: 16px;">
+                <img class="buic-logo-img logo-login brand-logo-img" src="" alt="Logo BUIC">
+                <div style="font-size: 11px; color: var(--gold-light); font-weight: 700; letter-spacing: 1px;">KARTU SANTRI RESMI</div>
+                <div style="font-size: 15px; font-weight: 800; margin-bottom: 12px;">Bahrul Ulum Islamic Center</div>
+                <div style="background: rgba(255,255,255,0.1); border-radius: 12px; padding: 12px; text-align: left; font-size: 13px;">
+                    <p><strong>Nama:</strong> <span id="card-s-nama">-</span></p>
+                    <p><strong>NIS:</strong> <span id="card-s-nis">-</span></p>
+                    <p><strong>Kelas:</strong> <span id="card-s-kelas">-</span></p>
+                    <p><strong>Hafalan:</strong> <span id="card-s-juz">-</span></p>
+                </div>
+            </div>
+
+            <button class="btn btn-gold" style="width: 100%;" onclick="copyKartuText()">
+                <i class="fa-solid fa-share-nodes"></i> Salin Info Kartu Santri
+            </button>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         JAVASCRIPT LOGIC (VANILLA JS + LOCAL STORAGE + DEFAULT_LOGO_URL)
+         ===================================================================== -->
+    <script>
+        /* =====================================================================
+           KONFIGURASI LOGO UTAMA (GANTI 1 BARIS INI JIKA INGIN MENGGANTI URL LOGO)
+           ===================================================================== */
+        const DEFAULT_LOGO_URL = "https://lh3.googleusercontent.com/d/1BahrulUlumOfficialLogoPlaceholder";
+
+        // Fallback SVG Data URI otomatis jika DEFAULT_LOGO_URL placeholder tidak terjangkau offline,
+        // mempertahankan kubah emas & tulisan "Bahrul Ulum Islamic Center" secara utuh.
+        const EMBEDDED_FALLBACK_LOGO = "data:image/svg+xml;utf8," + encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+                <circle cx="150" cy="150" r="146" fill="#0F3D3E" stroke="#D4AF37" stroke-width="8"/>
+                <circle cx="150" cy="150" r="132" fill="none" stroke="#D4AF37" stroke-width="2" stroke-dasharray="6 4"/>
+                <!-- Ornamen Kubah Emas -->
+                <path d="M150 48 C122 72, 102 95, 102 122 L198 122 C198 95, 178 72, 150 48 Z" fill="#D4AF37"/>
+                <rect x="96" y="122" width="108" height="10" rx="3" fill="#E8C960"/>
+                <line x1="150" y1="32" x2="150" y2="50" stroke="#D4AF37" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="150" cy="30" r="5" fill="#E8C960"/>
+                <!-- Kitab Terbuka -->
+                <path d="M98 144 Q124 138 150 148 Q176 138 202 144 L202 172 Q176 164 150 174 Q124 164 98 172 Z" fill="#FAF8F5"/>
+                <!-- Tulisan Bahrul Ulum Islamic Center -->
+                <text x="150" y="204" text-anchor="middle" fill="#D4AF37" font-family="Georgia, serif" font-weight="bold" font-size="21">BAHRUL ULUM</text>
+                <text x="150" y="226" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-weight="bold" font-size="13" letter-spacing="1.5">ISLAMIC CENTER</text>
+            </svg>
+        `);
+
+        // Galeri Logo Bawaan untuk fitur "Pilih dari Galeri"
+        const GALLERY_LOGOS = [
+            {
+                name: "Logo Resmi BUIC",
+                url: DEFAULT_LOGO_URL
+            },
+            {
+                name: "Emblem Kubah Emas",
+                url: EMBEDDED_FALLBACK_LOGO
+            },
+            {
+                name: "Emblem Kaligrafi Hijau",
+                url: "data:image/svg+xml;utf8," + encodeURIComponent(`
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+                        <circle cx="150" cy="150" r="146" fill="#FAF8F5" stroke="#0F3D3E" stroke-width="8"/>
+                        <circle cx="150" cy="150" r="134" fill="none" stroke="#D4AF37" stroke-width="3"/>
+                        <path d="M150 52 C120 78, 105 100, 105 126 L195 126 C195 100, 180 78, 150 52 Z" fill="#0F3D3E"/>
+                        <text x="150" y="168" text-anchor="middle" fill="#D4AF37" font-family="Georgia, serif" font-weight="bold" font-size="34">BUIC</text>
+                        <text x="150" y="198" text-anchor="middle" fill="#0F3D3E" font-family="Georgia, serif" font-weight="bold" font-size="16">BAHRUL ULUM</text>
+                        <text x="150" y="218" text-anchor="middle" fill="#64748B" font-family="Arial, sans-serif" font-weight="bold" font-size="11">ISLAMIC CENTER</text>
+                    </svg>
+                `)
+            }
+        ];
+
+        /* =====================================================================
+           STATE APLIKASI (TERSIMPAN DI LOCAL STORAGE AGAR AWET)
+           ===================================================================== */
+        let currentRole = "admin"; // 'admin' atau 'orang_tua'
+        let selectedLoginRole = "admin";
+        let activeLogoUrl = localStorage.getItem("buic_active_logo") || DEFAULT_LOGO_URL;
+        let watermarkVisible = localStorage.getItem("buic_watermark") !== "false";
+
+        let santriList = JSON.parse(localStorage.getItem("buic_santri")) || [
+            { id: 1, nis: "BU-2026-001", nama: "Ahmad Fauzan Al-Hafidz", kelas: "3 Aliyah - Tahfidz", juz: 18, status: "aktif" },
+            { id: 2, nis: "BU-2026-002", nama: "Siti Aisyah Humaira", kelas: "2 Aliyah - Tahfidz", juz: 15, status: "aktif" },
+            { id: 3, nis: "BU-2026-003", nama: "Muhammad Rizky Pratama", kelas: "3 Tsanawiyah", juz: 12, status: "aktif" },
+            { id: 4, nis: "BU-2026-004", nama: "Fatimah Az-Zahra", kelas: "1 Aliyah", juz: 15, status: "cuti" }
+        ];
+
+        let pengumpulanList = JSON.parse(localStorage.getItem("buic_pengumpulan")) || [
+            { id: 101, santriNama: "Ahmad Fauzan Al-Hafidz", tanggal: "2026-12-01", uang: 75000, beras: 10, ket: "Bawa lebih & Lunas" },
+            { id: 102, santriNama: "Siti Aisyah Humaira", tanggal: "2026-12-01", uang: 60000, beras: 5, ket: "Lunas bulan ini" },
+            { id: 103, santriNama: "Muhammad Rizky Pratama", tanggal: "2026-11-28", uang: 50000, beras: 5, ket: "Syahriah + Infaq" }
+        ];
+
+        let pengumumanList = JSON.parse(localStorage.getItem("buic_pengumuman")) || [
+            {
+                id: 201,
+                kategori: "libur_pondok",
+                judul: "Libur Pondok - Libur Ramadhan & Idul Fitri",
+                tanggal: "2026-03-10",
+                isi: "Perpulangan santri dimulai tanggal 10 Maret 2026 pukul 08.00 WIB. Wali santri dimohon menjemput tepat waktu."
+            },
+            {
+                id: 202,
+                kategori: "acara_pondok",
+                judul: "Peringatan Maulid Nabi & Haul Masyayikh",
+                tanggal: "2026-09-15",
+                isi: "Seluruh wali santri diundang menghadiri pengajian akbar di aula utama Bahrul Ulum Islamic Center."
+            },
+            {
+                id: 203,
+                kategori: "informasi_penting",
+                judul: "Pembagian Rapor Semester & Simaan Tahfidz",
+                tanggal: "2026-12-20",
+                isi: "Pengambilan laporan hasil belajar sekaligus ujian terbuka hafalan Al-Qur'an bagi santri mukim."
+            }
+        ];
+
+        let perizinanList = JSON.parse(localStorage.getItem("buic_perizinan")) || [
+            { id: 301, santriNama: "Fatimah Az-Zahra", jenis: "izin_pulang", tanggal: "2026-12-01", alasan: "Menghadiri pernikahan kakak kandung", status: "disetujui" },
+            { id: 302, santriNama: "Muhammad Rizky Pratama", jenis: "izin_kesehatan", tanggal: "2026-12-02", alasan: "Kontrol kesehatan gigi di klinik", status: "menunggu" }
+        ];
+
+        /* =====================================================================
+           INISIALISASI LOGO & WATERMARK
+           ===================================================================== */
+        function applyLogoEverywhere(url) {
+            const images = document.querySelectorAll(".brand-logo-img");
+            images.forEach(img => {
+                img.onerror = function () {
+                    // Jika URL utama gagal dimuat (misal offline / placeholder), gunakan logo kubah emas bawaan
+                    if (this.src !== EMBEDDED_FALLBACK_LOGO) {
+                        this.src = EMBEDDED_FALLBACK_LOGO;
+                    }
+                };
+                img.src = url;
+            });
+        }
+
+        function handleLogoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                activeLogoUrl = e.target.result;
+                localStorage.setItem("buic_active_logo", activeLogoUrl);
+                applyLogoEverywhere(activeLogoUrl);
+                showToast("Logo pondok berhasil diperbarui!");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function toggleLogoGallery() {
+            const panel = document.getElementById("logo-gallery-panel");
+            panel.classList.toggle("hidden");
+            renderLogoGallery();
+        }
+
+        function renderLogoGallery() {
+            const grid = document.getElementById("logo-gallery-grid");
+            grid.innerHTML = GALLERY_LOGOS.map((item, idx) => `
+                <div class="gallery-item" onclick="selectGalleryLogo(${idx})">
+                    <img src="${item.url}" onerror="this.src='${EMBEDDED_FALLBACK_LOGO}'" alt="${item.name}">
+                    <div style="font-size: 11px; font-weight: 700;">${item.name}</div>
+                </div>
+            `).join("");
+        }
+
+        function selectGalleryLogo(idx) {
+            activeLogoUrl = GALLERY_LOGOS[idx].url;
+            localStorage.setItem("buic_active_logo", activeLogoUrl);
+            applyLogoEverywhere(activeLogoUrl);
+            showToast("Logo dipilih dari galeri!");
+        }
+
+        function resetToDefaultLogo() {
+            activeLogoUrl = DEFAULT_LOGO_URL;
+            localStorage.removeItem("buic_active_logo");
+            applyLogoEverywhere(activeLogoUrl);
+            showToast("Logo dikembalikan ke logo default BUIC!", "info");
+        }
+
+        function toggleWatermark(show) {
+            watermarkVisible = show;
+            localStorage.setItem("buic_watermark", show ? "true" : "false");
+            const wm = document.getElementById("watermark-overlay");
+            wm.style.display = show ? "flex" : "none";
+            showToast(show ? "Watermark kop surat diaktifkan" : "Watermark kop surat dimatikan", "info");
+        }
+
+        /* =====================================================================
+           NAVIGASI VIEW & THEME
+           ===================================================================== */
+        function switchView(viewName) {
+            document.getElementById("view-home").classList.add("hidden");
+            document.getElementById("view-login").classList.add("hidden");
+            document.getElementById("view-dashboard").classList.add("hidden");
+
+            document.getElementById("view-" + viewName).classList.remove("hidden");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function openDashboardTab(tabName, openAddModal = false) {
+            switchView("dashboard");
+            setDashTab(tabName);
+            if (openAddModal && tabName === "santri") {
+                if (currentRole === "admin") {
+                    openSantriModal();
+                } else {
+                    showToast("Mode Orang Tua hanya dapat melihat data.", "info");
+                }
+            }
+        }
+
+        function setDashTab(tabName) {
+            const tabs = ["santri", "keuangan", "pengumuman", "perizinan", "pengaturan"];
+            tabs.forEach(t => {
+                document.getElementById("dash-section-" + t).classList.add("hidden");
+                document.getElementById("tab-btn-" + t).classList.remove("active");
+            });
+            document.getElementById("dash-section-" + tabName).classList.remove("hidden");
+            document.getElementById("tab-btn-" + tabName).classList.add("active");
+        }
+
+        function toggleDarkMode(forceState) {
+            const isDark = typeof forceState === "boolean"
+                ? forceState
+                : !document.body.classList.contains("dark-mode");
+
+            document.body.classList.toggle("dark-mode", isDark);
+            const checkbox = document.getElementById("toggle-darkmode-checkbox");
+            if (checkbox) checkbox.checked = isDark;
+
+            const iconClass = isDark ? "fa-solid fa-sun" : "fa-solid fa-moon";
+            document.getElementById("theme-icon-nav").className = iconClass;
+            document.getElementById("theme-icon-dash").className = iconClass;
+        }
+
+        /* =====================================================================
+           LOGIN & ROLE MANAGEMENT (ADMIN vs ORANG TUA VIEW-ONLY)
+           ===================================================================== */
+        function selectLoginRole(role) {
+            selectedLoginRole = role;
+            const btnAdmin = document.getElementById("role-btn-admin");
+            const btnOrtu = document.getElementById("role-btn-ortu");
+            const infoText = document.getElementById("role-info-text");
+            const userInp = document.getElementById("login-username");
+            const passInp = document.getElementById("login-password");
+
+            if (role === "admin") {
+                btnAdmin.classList.add("active");
+                btnOrtu.classList.remove("active");
+                infoText.innerHTML = "<strong>FULL ACCESS:</strong> Dapat menambah, mengedit, menghapus data santri, uang/beras, pengumuman, perizinan, dan logo.";
+                userInp.value = "admin";
+                passInp.value = "admin123";
+            } else {
+                btnOrtu.classList.add("active");
+                btnAdmin.classList.remove("active");
+                infoText.innerHTML = "<strong>VIEW ONLY:</strong> Orang Tua &amp; Santri dapat memantau statistik, hafalan, uang/beras, dan jadwal libur pondok.";
+                userInp.value = "wali";
+                passInp.value = "wali123";
+            }
+        }
+
+        function handleLoginSubmit(e) {
+            e.preventDefault();
+            currentRole = selectedLoginRole;
+            applyRolePermissions();
+            switchView("dashboard");
+            showToast(currentRole === "admin" ? "Selamat datang, Admin Pondok!" : "Berhasil masuk sebagai Orang Tua / Santri");
+        }
+
+        function quickToggleRole() {
+            currentRole = currentRole === "admin" ? "orang_tua" : "admin";
+            applyRolePermissions();
+            showToast("Beralih ke mode: " + (currentRole === "admin" ? "Admin (Full Access)" : "Orang Tua (View Only)"), "info");
+        }
+
+        function applyRolePermissions() {
+            const isAdmin = currentRole === "admin";
+            document.getElementById("dash-role-badge").textContent = isAdmin
+                ? "Mode: Admin Pondok (Full Access)"
+                : "Mode: Orang Tua / Santri (View Only)";
+            document.getElementById("quick-role-label").textContent = isAdmin
+                ? "Switch ke View Orang Tua"
+                : "Switch ke Mode Admin";
+
+            document.getElementById("view-only-banner").classList.toggle("hidden", isAdmin);
+
+            document.querySelectorAll(".admin-only-btn, .admin-only-panel, .admin-only-col").forEach(el => {
+                el.classList.toggle("hidden", !isAdmin);
+            });
+
+            renderSantriTable();
+            renderPengumpulanTable();
+            renderAnnouncements();
+            renderPerizinanTable();
+        }
+
+        /* =====================================================================
+           FORMATTER & UPDATE STATISTIK OTOMATIS
+           ===================================================================== */
+        function formatRupiah(angka) {
+            return "Rp " + Number(angka).toLocaleString("id-ID");
+        }
+
+        function updateAllStatistics() {
+            const totalUang = pengumpulanList.reduce((acc, item) => acc + Number(item.uang || 0), 0);
+            const totalBeras = pengumpulanList.reduce((acc, item) => acc + Number(item.beras || 0), 0);
+            const totalSantri = 116 + santriList.length; // Basis data + input baru
+
+            document.getElementById("home-stat-uang").textContent = formatRupiah(totalUang);
+            document.getElementById("home-stat-beras").textContent = "Total Beras " + totalBeras + " kg";
+            document.getElementById("home-stat-santri").textContent = totalSantri + " Santri";
+
+            document.getElementById("dash-stat-uang").textContent = formatRupiah(totalUang);
+            document.getElementById("dash-stat-beras").textContent = totalBeras + " kg";
+            document.getElementById("dash-stat-santri").textContent = totalSantri + " Santri";
+
+            document.getElementById("badge-total-uang").textContent = formatRupiah(totalUang);
+            document.getElementById("badge-total-beras").textContent = totalBeras + " kg";
+        }
+
+        function populateSantriDropdowns() {
+            const options = santriList.map(s => `<option value="${s.nama}">${s.nama} (${s.kelas})</option>`).join("");
+            document.getElementById("inp-keu-santri").innerHTML = options;
+            document.getElementById("inp-izin-santri").innerHTML = options;
+        }
+
+        /* =====================================================================
+           CRUD TAB 1: SANTRI
+           ===================================================================== */
+        function renderSantriTable() {
+            const query = (document.getElementById("search-santri").value || "").toLowerCase();
+            const isAdmin = currentRole === "admin";
+            const filtered = santriList.filter(s =>
+                s.nama.toLowerCase().includes(query) ||
+                s.kelas.toLowerCase().includes(query) ||
+                s.nis.toLowerCase().includes(query)
+            );
+
+            const tbody = document.getElementById("santri-table-body");
+            tbody.innerHTML = filtered.map(s => `
+                <tr>
+                    <td>
+                        <strong style="display: block;">${s.nama}</strong>
+                        <span style="font-size: 11px; color: var(--text-secondary);">${s.nis}</span>
+                    </td>
+                    <td>${s.kelas}</td>
+                    <td><span class="badge badge-amber">${s.juz} Juz</span></td>
+                    <td>
+                        <span class="badge ${s.status === 'aktif' ? 'badge-green' : 'badge-teal'}">
+                            ${s.status === 'aktif' ? 'Aktif' : 'Cuti'}
+                        </span>
+                    </td>
+                    <td style="text-align: right; white-space: nowrap;">
+                        <button class="action-btn-sm" style="background: #E0F2FE; color: #0369A1;" onclick="openKartuModal(${s.id})" title="Lihat & Share Kartu">
+                            <i class="fa-solid fa-id-card"></i> Kartu
+                        </button>
+                        ${isAdmin ? `
+                            <button class="action-btn-sm" style="background: #FEF3C7; color: #92400E;" onclick="openSantriModal(${s.id})" title="Edit">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button class="action-btn-sm" style="background: #FEE2E2; color: #B91C1C;" onclick="deleteSantri(${s.id})" title="Hapus">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        ` : ""}
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function openSantriModal(id = null) {
+            const modal = document.getElementById("modal-santri");
+            const title = document.getElementById("modal-santri-title");
+            if (id) {
+                const s = santriList.find(item => item.id === id);
+                title.textContent = "Edit Data Santri";
+                document.getElementById("edit-santri-id").value = s.id;
+                document.getElementById("inp-santri-nis").value = s.nis;
+                document.getElementById("inp-santri-nama").value = s.nama;
+                document.getElementById("inp-santri-kelas").value = s.kelas;
+                document.getElementById("inp-santri-juz").value = s.juz;
+                document.getElementById("inp-santri-status").value = s.status;
+            } else {
+                title.textContent = "Tambah Santri Baru";
+                document.getElementById("edit-santri-id").value = "";
+                document.getElementById("inp-santri-nis").value = "BU-2026-00" + (santriList.length + 1);
+                document.getElementById("inp-santri-nama").value = "";
+                document.getElementById("inp-santri-kelas").value = "";
+                document.getElementById("inp-santri-juz").value = 5;
+                document.getElementById("inp-santri-status").value = "aktif";
+            }
+            modal.classList.remove("hidden");
+        }
+
+        function closeSantriModal() {
+            document.getElementById("modal-santri").classList.add("hidden");
+        }
+
+        function handleSaveSantri(e) {
+            e.preventDefault();
+            const idVal = document.getElementById("edit-santri-id").value;
+            const data = {
+                id: idVal ? Number(idVal) : Date.now(),
+                nis: document.getElementById("inp-santri-nis").value,
+                nama: document.getElementById("inp-santri-nama").value,
+                kelas: document.getElementById("inp-santri-kelas").value,
+                juz: Number(document.getElementById("inp-santri-juz").value),
+                status: document.getElementById("inp-santri-status").value
+            };
+
+            if (idVal) {
+                const idx = santriList.findIndex(item => item.id === Number(idVal));
+                santriList[idx] = data;
+                showToast("Data santri diperbarui!");
+            } else {
+                santriList.unshift(data);
+                showToast("Santri baru berhasil ditambahkan!");
+            }
+
+            localStorage.setItem("buic_santri", JSON.stringify(santriList));
+            closeSantriModal();
+            renderSantriTable();
+            populateSantriDropdowns();
+            updateAllStatistics();
+        }
+
+        function deleteSantri(id) {
+            santriList = santriList.filter(s => s.id !== id);
+            localStorage.setItem("buic_santri", JSON.stringify(santriList));
+            renderSantriTable();
+            populateSantriDropdowns();
+            updateAllStatistics();
+            showToast("Data santri dihapus", "danger");
+        }
+
+        function openKartuModal(id) {
+            const s = santriList.find(item => item.id === id);
+            if (!s) return;
+            document.getElementById("card-s-nama").textContent = s.nama;
+            document.getElementById("card-s-nis").textContent = s.nis;
+            document.getElementById("card-s-kelas").textContent = s.kelas;
+            document.getElementById("card-s-juz").textContent = s.juz + " Juz Al-Qur'an";
+            document.getElementById("modal-kartu-santri").classList.remove("hidden");
+        }
+
+        function closeKartuModal() {
+            document.getElementById("modal-kartu-santri").classList.add("hidden");
+        }
+
+        function copyKartuText() {
+            const nama = document.getElementById("card-s-nama").textContent;
+            const nis = document.getElementById("card-s-nis").textContent;
+            const kelas = document.getElementById("card-s-kelas").textContent;
+            const juz = document.getElementById("card-s-juz").textContent;
+            const text = `KARTU SANTRI BUIC\nNama: ${nama}\nNIS: ${nis}\nKelas: ${kelas}\nHafalan: ${juz}\nBahrul Ulum Islamic Center`;
+
+            const tempInput = document.createElement("textarea");
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+            showToast("Info kartu santri disalin ke clipboard!");
+        }
+
+        /* =====================================================================
+           CRUD TAB 2: PENGUMPULAN UANG & BERAS
+           ===================================================================== */
+        function renderPengumpulanTable() {
+            const isAdmin = currentRole === "admin";
+            const tbody = document.getElementById("pengumpulan-table-body");
+            tbody.innerHTML = pengumpulanList.map(p => `
+                <tr>
+                    <td><strong>${p.santriNama}</strong></td>
+                    <td>${p.tanggal}</td>
+                    <td><strong style="color: #059669;">${formatRupiah(p.uang)}</strong></td>
+                    <td><span class="badge badge-amber">${p.beras} kg</span></td>
+                    <td style="font-size: 12px; color: var(--text-secondary);">${p.ket || "-"}</td>
+                    ${isAdmin ? `
+                        <td style="text-align: right;">
+                            <button class="action-btn-sm" style="background: #FEE2E2; color: #B91C1C;" onclick="deletePengumpulan(${p.id})">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </td>
+                    ` : ""}
+                </tr>
+            `).join("");
+        }
+
+        function handleAddPengumpulan(e) {
+            e.preventDefault();
+            const newItem = {
+                id: Date.now(),
+                santriNama: document.getElementById("inp-keu-santri").value,
+                tanggal: document.getElementById("inp-keu-tanggal").value,
+                uang: Number(document.getElementById("inp-keu-uang").value),
+                beras: Number(document.getElementById("inp-keu-beras").value),
+                ket: document.getElementById("inp-keu-ket").value
+            };
+            pengumpulanList.unshift(newItem);
+            localStorage.setItem("buic_pengumpulan", JSON.stringify(pengumpulanList));
+
+            document.getElementById("inp-keu-uang").value = "";
+            document.getElementById("inp-keu-beras").value = "";
+            document.getElementById("inp-keu-ket").value = "";
+
+            renderPengumpulanTable();
+            updateAllStatistics();
+            showToast("Pengumpulan uang & beras berhasil disimpan!");
+        }
+
+        function deletePengumpulan(id) {
+            pengumpulanList = pengumpulanList.filter(p => p.id !== id);
+            localStorage.setItem("buic_pengumpulan", JSON.stringify(pengumpulanList));
+            renderPengumpulanTable();
+            updateAllStatistics();
+            showToast("Data setoran dihapus", "danger");
+        }
+
+        /* =====================================================================
+           CRUD TAB 3: PENGUMUMAN PONDOK
+           ===================================================================== */
+        function renderAnnouncements() {
+            const isAdmin = currentRole === "admin";
+            const labelMap = {
+                libur_pondok: { text: "Libur Pondok", cls: "badge-amber" },
+                acara_pondok: { text: "Acara Pondok", cls: "badge-teal" },
+                informasi_penting: { text: "Informasi Penting", cls: "badge-green" }
+            };
+
+            // Homepage 3 Kartu Terbaru
+            document.getElementById("home-announcements-grid").innerHTML = pengumumanList.slice(0, 3).map(a => {
+                const badge = labelMap[a.kategori] || labelMap.informasi_penting;
+                return `
+                    <div class="announce-item">
+                        <div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                <span class="badge ${badge.cls}">${badge.text}</span>
+                                <span style="font-size: 11px; color: var(--text-secondary);">${a.tanggal}</span>
+                            </div>
+                            <h4 style="font-size: 15px; font-weight: 700; color: var(--teal-main); margin-bottom: 6px;">${a.judul}</h4>
+                            <p style="font-size: 12.5px; color: var(--text-secondary);">${a.isi}</p>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            // Dashboard List Lengkap
+            document.getElementById("dash-announcements-list").innerHTML = pengumumanList.map(a => {
+                const badge = labelMap[a.kategori] || labelMap.informasi_penting;
+                return `
+                    <div class="panel-card" style="margin-bottom: 0;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;">
+                            <div>
+                                <span class="badge ${badge.cls}">${badge.text}</span>
+                                <span style="font-size: 12px; color: var(--text-secondary); margin-left: 8px;">${a.tanggal}</span>
+                                <h4 style="font-size: 16px; font-weight: 700; color: var(--teal-main); margin-top: 8px;">${a.judul}</h4>
+                                <p style="font-size: 13px; color: var(--text-secondary); margin-top: 4px;">${a.isi}</p>
+                            </div>
+                            ${isAdmin ? `
+                                <button class="action-btn-sm" style="background: #FEE2E2; color: #B91C1C;" onclick="deletePengumuman(${a.id})">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            ` : ""}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function handleAddPengumuman(e) {
+            e.preventDefault();
+            pengumumanList.unshift({
+                id: Date.now(),
+                kategori: document.getElementById("inp-peng-kategori").value,
+                judul: document.getElementById("inp-peng-judul").value,
+                tanggal: document.getElementById("inp-peng-tanggal").value,
+                isi: document.getElementById("inp-peng-isi").value
+            });
+            localStorage.setItem("buic_pengumuman", JSON.stringify(pengumumanList));
+            document.getElementById("inp-peng-judul").value = "";
+            document.getElementById("inp-peng-isi").value = "";
+            renderAnnouncements();
+            showToast("Pengumuman berhasil diterbitkan!");
+        }
+
+        function deletePengumuman(id) {
+            pengumumanList = pengumumanList.filter(a => a.id !== id);
+            localStorage.setItem("buic_pengumuman", JSON.stringify(pengumumanList));
+            renderAnnouncements();
+            showToast("Pengumuman dihapus", "danger");
+        }
+
+        /* =====================================================================
+           CRUD TAB 4: PERIZINAN SANTRI
+           ===================================================================== */
+        function renderPerizinanTable() {
+            const isAdmin = currentRole === "admin";
+            const jenisMap = {
+                izin_pulang: "Izin Pulang",
+                izin_kesehatan: "Izin Kesehatan",
+                izin_lainnya: "Izin Lainnya"
+            };
+
+            document.getElementById("perizinan-table-body").innerHTML = perizinanList.map(z => `
+                <tr>
+                    <td><strong>${z.santriNama}</strong></td>
+                    <td>
+                        <span style="font-weight: 700; font-size: 12px; color: var(--teal-main); display: block;">${jenisMap[z.jenis] || z.jenis}</span>
+                        <span style="font-size: 12px; color: var(--text-secondary);">${z.alasan}</span>
+                    </td>
+                    <td>${z.tanggal}</td>
+                    <td>
+                        <span class="badge ${z.status === 'disetujui' ? 'badge-green' : 'badge-amber'}">
+                            ${z.status === 'disetujui' ? 'Disetujui' : 'Menunggu'}
+                        </span>
+                    </td>
+                    ${isAdmin ? `
+                        <td style="text-align: right; white-space: nowrap;">
+                            ${z.status !== 'disetujui' ? `
+                                <button class="action-btn-sm" style="background: #D1FAE5; color: #065F46;" onclick="approvePerizinan(${z.id})">
+                                    <i class="fa-solid fa-check"></i> Setujui
+                                </button>
+                            ` : ""}
+                            <button class="action-btn-sm" style="background: #FEE2E2; color: #B91C1C;" onclick="deletePerizinan(${z.id})">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </td>
+                    ` : ""}
+                </tr>
+            `).join("");
+        }
+
+        function handleAddPerizinan(e) {
+            e.preventDefault();
+            perizinanList.unshift({
+                id: Date.now(),
+                santriNama: document.getElementById("inp-izin-santri").value,
+                jenis: document.getElementById("inp-izin-jenis").value,
+                tanggal: document.getElementById("inp-izin-tanggal").value,
+                alasan: document.getElementById("inp-izin-alasan").value,
+                status: "menunggu"
+            });
+            localStorage.setItem("buic_perizinan", JSON.stringify(perizinanList));
+            document.getElementById("inp-izin-alasan").value = "";
+            renderPerizinanTable();
+            showToast("Catatan perizinan berhasil disimpan!");
+        }
+
+        function approvePerizinan(id) {
+            const idx = perizinanList.findIndex(z => z.id === id);
+            if (idx !== -1) {
+                perizinanList[idx].status = "disetujui";
+                localStorage.setItem("buic_perizinan", JSON.stringify(perizinanList));
+                renderPerizinanTable();
+                showToast("Perizinan santri disetujui!");
+            }
+        }
+
+        function deletePerizinan(id) {
+            perizinanList = perizinanList.filter(z => z.id !== id);
+            localStorage.setItem("buic_perizinan", JSON.stringify(perizinanList));
+            renderPerizinanTable();
+            showToast("Data perizinan dihapus", "danger");
+        }
+
+        /* =====================================================================
+           PROFIL PONDOK & TOAST NOTIFICATION
+           ===================================================================== */
+        function handleSavePondokProfile(e) {
+            e.preventDefault();
+            const nama = document.getElementById("set-nama-pondok").value;
+            document.getElementById("nav-pondok-name").textContent = nama;
+            document.getElementById("hero-pondok-title").textContent = nama;
+            showToast("Profil pondok pesantren berhasil diperbarui!");
+        }
+
+        let toastTimer = null;
+        function showToast(msg, type = "success") {
+            const toast = document.getElementById("toast-notification");
+            const text = document.getElementById("toast-text");
+            const icon = document.getElementById("toast-icon");
+
+            toast.className = "";
+            if (type === "info") {
+                toast.classList.add("info");
+                icon.className = "fa-solid fa-circle-info";
+            } else if (type === "danger") {
+                toast.classList.add("danger");
+                icon.className = "fa-solid fa-trash-can";
+            } else {
+                icon.className = "fa-solid fa-circle-check";
+            }
+
+            text.textContent = msg;
+            toast.classList.remove("hidden");
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add("hidden");
+            }, 3000);
+        }
+
+        /* =====================================================================
+           WINDOW ONLOAD: INISIALISASI SEMUA MODUL & VANTA.JS (SAFE OFFLINE)
+           ===================================================================== */
+        window.onload = function () {
+            // 1. Terapkan logo resmi BUIC ke seluruh posisi & watermark
+            applyLogoEverywhere(activeLogoUrl);
+
+            // 2. Terapkan status watermark tersimpan
+            const wmCheckbox = document.getElementById("toggle-watermark-checkbox");
+            if (wmCheckbox) wmCheckbox.checked = watermarkVisible;
+            document.getElementById("watermark-overlay").style.display = watermarkVisible ? "flex" : "none";
+
+            // 3. Render seluruh tabel & statistik awal
+            populateSantriDropdowns();
+            applyRolePermissions();
+            updateAllStatistics();
+
+            // 4. Inisialisasi Vanta.js NET secara aman (tetap rapi jika offline)
+            try {
+                if (window.VANTA && window.VANTA.NET) {
+                    window.VANTA.NET({
+                        el: "#vanta-hero",
+                        mouseControls: true,
+                        touchControls: true,
+                        gyroControls: false,
+                        minHeight: 200.00,
+                        minWidth: 200.00,
+                        scale: 1.00,
+                        scaleMobile: 1.00,
+                        color: 0xD4AF37,
+                        backgroundColor: 0x0F3D3E,
+                        points: 9.00,
+                        maxDistance: 20.00,
+                        spacing: 17.00
+                    });
+                }
+            } catch (err) {
+                console.warn("Vanta.js dilewati (mode offline):", err);
+            }
+        };
+    </script>
+</body>
+</html>
